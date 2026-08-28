@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Chat - ChatApp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #ffffff;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      border-bottom: 1px solid #e0e0e0;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: none;
+      color: #000000;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .search-section {
+      margin-bottom: 24px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 16px 20px 16px 52px;
+      background: #ffffff;
+      color: #1a1a1a;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-box input::placeholder {
+      color: #666666;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666666;
+      pointer-events: none;
+    }
+
+    .contact-list {
+      flex-grow: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #cccccc #f5f5f5;
+    }
+
+    .contact-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .contact-list::-webkit-scrollbar-track {
+      background: #f5f5f5;
+    }
+
+    .contact-list::-webkit-scrollbar-thumb {
+      background: #cccccc;
+      border-radius: 3px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: linear-gradient(90deg, #ffffff 0%, #f5f5f5 100%);
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .contact-item:hover {
+      border-color: #000000;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .contact-item:active {
+      transform: translateY(0);
+    }
+
+    .contact-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 16px;
+      border: 2px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    .contact-item:hover .contact-avatar {
+      border-color: #000000;
+    }
+
+    .contact-info {
+      flex-grow: 1;
+    }
+
+    .contact-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .contact-status {
+      font-size: 13px;
+      color: #666666;
+    }
+
+    .contact-arrow {
+      color: #666666;
+      transition: color 0.3s ease;
+    }
+
+    .contact-item:hover .contact-arrow {
+      color: #000000;
+    }
+
+    .no-contacts {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: #666666;
+    }
+
+    .no-contacts-icon {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
+    .no-contacts h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: #1a1a1a;
+    }
+
+    .no-contacts p {
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 16px;
+        height: 100dvh;
+      }
+
+      .page-title {
+        font-size: 20px;
+      }
+
+      .contact-item {
+        padding: 12px;
+      }
+
+      .contact-avatar {
+        width: 48px;
+        height: 48px;
+      }
+
+      .page-header {
+        padding: 12px 0;
+        margin-bottom: 16px;
+      }
+
+      .page-header > div {
+        width: 56px !important;
+      }
+
+      .back-btn {
+        padding: 8px 4px;
+      }
+
+      .back-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .search-section {
+        margin-bottom: 16px;
+      }
+
+      .search-box input {
+        padding: 13px 14px 13px 44px;
+      }
+
+      .contact-item {
+        margin-bottom: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="page-header">
+    <button class="back-btn" onclick="window.history.back()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      Back
+    </button>
+    <h1 class="page-title">New Chat</h1>
+    <div style="width: 80px;"></div>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-section">
+    <div class="search-box">
+      <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.3-4.3"/>
+      </svg>
+      <input type="text" id="searchUser" placeholder="Search contacts by name...">
+    </div>
+  </div>
+
+  <!-- Contact List -->
+  <div class="contact-list" id="contacts">
+    <% if (users.length === 0) { %>
+    <div class="no-contacts">
+      <svg class="no-contacts-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+      <h3>No contacts available</h3>
+      <p>Wait for users to register or try again later</p>
+    </div>
+    <% } else { %>
+    <% users.forEach(user => { %>
+    <div 
+      class="contact-item"
+      data-id="<%= user._id %>"
+      data-name="<%= user.name %>"
+    >
+      <img src="/uploads/<%= user.profilePic %>" alt="<%= user.name %>" class="contact-avatar">
+      <div class="contact-info">
+        <div class="contact-name"><%= user.name %></div>
+        <div class="contact-status">Tap to start chat</div>
+      </div>
+      <svg class="contact-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </div>
+    <% }) %>
+    <% } %>
+  </div>
+</div>
+
+<script>
+  const searchInput = document.getElementById('searchUser');
+  const contacts = document.getElementById('contacts').children;
+
+  // Search/filter contacts
+  searchInput.addEventListener('input', () => {
+    const query = searchInput.value.toLowerCase();
+    Array.from(contacts).forEach(contact => {
+      const name = contact.querySelector('.contact-name').textContent.toLowerCase();
+      contact.style.display = name.includes(query) ? 'flex' : 'none';
+    });
+  });
+
+  // Click contact to open chat
+  Array.from(contacts).forEach(contact => {
+    contact.addEventListener('click', () => {
+      const userId = contact.getAttribute('data-id');
+      window.location.href = `/chat/${userId}`;
+    });
+  });
+</script>
+
+</body>
+</html>

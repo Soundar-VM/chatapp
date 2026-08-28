@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verify OTP - ChatApp</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        background: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .otp-container {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        backdrop-filter: blur(20px);
+        /* border-radius: 24px; */
+        padding: 48px 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.6s ease-out;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .logo-section {
+        text-align: center;
+        margin-bottom: 32px;
+      }
+
+      .logo-icon {
+        width: 64px;
+        height: 64px;
+        background: #000000;
+        /* border-radius: 16px; */
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+
+      .logo-icon svg {
+        width: 32px;
+        height: 32px;
+        fill: white;
+      }
+
+      .logo-section h1 {
+        font-size: 28px;
+        font-weight: 700;
+        color: #1a1a2e;
+        margin-bottom: 8px;
+      }
+
+      .logo-section p {
+        font-size: 15px;
+        color: #6b7280;
+      }
+
+      .phone-display {
+        background: #f3f4f6;
+        padding: 12px 16px;
+        /* border-radius: 12px; */
+        margin-bottom: 24px;
+        text-align: center;
+        font-weight: 500;
+        color: #374151;
+      }
+
+      .form-group {
+        margin-bottom: 24px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        color: #374151;
+        margin-bottom: 8px;
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      .input-wrapper input {
+        width: 100%;
+        padding: 12px 20px;
+        padding-left: 48px;
+        font-size: 15px;
+        border: none;
+        border-bottom: 1px solid #dddddd;
+        /* border-radius: 12px; */
+        transition: all 0.3s ease;
+        outline: none;
+        background: #f9fafb;
+        letter-spacing: 2px;
+        text-align: center;
+        padding-left: 20px;
+      }
+
+      .input-wrapper input:focus {
+        border-color: #000000;
+        background: white;
+        box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 16px;
+        font-size: 16px;
+        font-weight: 600;
+        color: white;
+        background: #000000;
+        border: none;
+        /* border-radius: 12px; */
+        cursor: pointer;
+        transition: all 0.3s ease;
+        /* box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); */
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      }
+
+      .submit-btn:active {
+        transform: translateY(0);
+      }
+
+      .resend-link {
+        text-align: center;
+        margin-top: 20px;
+      }
+
+      .resend-link a {
+        color: #000000;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: color 0.3s ease;
+      }
+
+      .resend-link a:hover {
+        color: #333333;
+      }
+
+      @media (max-width: 480px) {
+        body {
+          align-items: flex-start;
+          padding: 16px;
+        }
+
+        .otp-container {
+          padding: 32px 22px;
+          margin: auto 0;
+        }
+
+        .logo-section h1 {
+          font-size: 24px;
+        }
+
+        .logo-section {
+          margin-bottom: 24px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="otp-container">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"
+            />
+          </svg>
+        </div>
+        <h1>Verify OTP</h1>
+        <p>Enter the 6-digit code sent to your phone</p>
+      </div>
+
+      <div class="phone-display"><%= phone %></div>
+
+      <form action="/verify-otp" method="POST">
+        <input type="hidden" name="phone" value="<%= phone %>" />
+        <input type="hidden" name="testotp" value="<%= otp %>" />
+        <span ><%= otp %></span>
+        <div class="form-group">
+          <label for="otp">OTP Code</label>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="otp"
+              name="otp"
+              placeholder="000000"
+              maxlength="6"
+              pattern="[0-9]{6}"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Verify OTP</button>
+      </form>
+
+      <div class="resend-link">
+        <p>Didn't receive the code? <a href="/register">Resend OTP</a></p>
+      </div>
+    </div>
+  </body>
+</html>

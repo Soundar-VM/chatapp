@@ -1,0 +1,2076 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Home - ChatApp</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #ffffff;
+      color: #1a1a1a;
+      overflow: hidden;
+      height: 100dvh;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* LEFT SIDEBAR */
+    .sidebar {
+      width: 400px;
+      min-width: 320px;
+      max-width: 450px;
+      height: 100dvh;
+      background: linear-gradient(180deg, #f5f5f5 0%, #e8e8e8 100%);
+      border-right: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* HEADER */
+    .sidebar-header {
+      padding: 16px 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-pic {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #000000;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .user-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 16px;
+    }
+
+    .header-btn {
+      background: none;
+      border: none;
+      color: #666666;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .header-btn:hover {
+      background: rgba(200, 200, 200, 0.1);
+      color: #1a1a1a;
+    }
+
+    /* SEARCH */
+    .search-section {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 48px;
+      background: #ffffff;
+      color: #1a1a1a;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-box input::placeholder {
+      color: #666666;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #666666;
+      pointer-events: none;
+    }
+
+    /* CHAT LIST */
+    .chat-list {
+      overflow-y: auto;
+      flex-grow: 1;
+      scrollbar-width: thin;
+      scrollbar-color: #cccccc #f5f5f5;
+    }
+
+    .chat-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-list::-webkit-scrollbar-track {
+      background: #f5f5f5;
+    }
+
+    .chat-list::-webkit-scrollbar-thumb {
+      background: #cccccc;
+      border-radius: 3px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      min-height: 80px;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #e0e0e0;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .chat-item:hover {
+      background: linear-gradient(90deg, #f5f5f5 0%, #e8e8e8 100%);
+    }
+
+    .chat-item:active {
+      background: #e0e0e0;
+    }
+
+    .chat-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-right: 16px;
+      border: 2px solid transparent;
+      transition: border-color 0.3s ease;
+    }
+
+    .chat-item:hover .chat-avatar {
+      border-color: #000000;
+    }
+
+    .chat-details {
+      flex-grow: 1;
+      min-width: 0;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .chat-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1a1a1a;
+    }
+
+    .chat-time {
+      font-size: 12px;
+      color: #666666;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .chat-header .notification-badge {
+      flex: 0 0 auto;
+    }
+
+    .chat-preview {
+      font-size: 14px;
+      color: #666666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* NOTIFICATION BADGE */
+    .notification-badge {
+      background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+      color: white;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      box-shadow: 0 2px 8px rgba(37, 211, 102, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .notification-badge.hidden {
+      display: none;
+    }
+
+    .chat-header {
+      position: relative;
+    }
+
+    .no-chats {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: #666666;
+    }
+
+    .no-chats-icon {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
+    .no-chats h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+      color: #1a1a1a;
+    }
+
+    .no-chats p {
+      font-size: 14px;
+    }
+
+    /* NEW CHAT BUTTON */
+    .new-chat-btn {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, #000000 0%, #333333 100%);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .new-chat-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .new-chat-btn:active {
+      transform: scale(0.95);
+    }
+
+    .new-chat-btn svg {
+      width: 28px;
+      height: 28px;
+    }
+
+    /* RIGHT PANEL */
+    .chat-area {
+      flex: 1;
+      height: 100dvh;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .chat-area-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #666666;
+      padding: 40px;
+    }
+
+    .chat-area-icon {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 24px;
+      opacity: 0.3;
+    }
+
+    .chat-area-empty h2 {
+      font-size: 28px;
+      font-weight: 300;
+      color: #1a1a1a;
+      margin-bottom: 12px;
+    }
+
+    .chat-area-empty p {
+      font-size: 15px;
+      color: #666666;
+      text-align: center;
+      max-width: 400px;
+    }
+
+    /* ACTIVE CHAT INTERFACE */
+    .active-chat {
+      display: none;
+      flex-direction: column;
+      height: 100dvh;
+    }
+
+    .active-chat.visible {
+      display: flex;
+    }
+
+    .chat-header-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .receiver-info-panel {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .receiver-avatar-panel {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #000000;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .receiver-name-panel {
+      font-size: 17px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .messages-area-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: thin;
+      scrollbar-color: #cccccc #f5f5f5;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f5f5 100%);
+    }
+
+    .messages-area-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .messages-area-panel::-webkit-scrollbar-track {
+      background: #f5f5f5;
+    }
+
+    .messages-area-panel::-webkit-scrollbar-thumb {
+      background: #cccccc;
+      border-radius: 3px;
+    }
+
+    .message-panel {
+        padding: 7px 30px 7px 15px;
+        margin-bottom: 8px;
+        border-radius: 10px;
+        max-width: 70%;
+        position: relative;
+        font-size: 15px;
+        line-height: 1.4;
+        animation: fadeIn 0.3s ease-out;
+        word-wrap: break-word;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sent-panel {
+      background: linear-gradient(135deg, #333333 0%, #000000 100%);
+      align-self: flex-end;
+      border-bottom-right-radius: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .sent-panel .message-content-panel {
+      color: #ffffff;
+    }
+
+.received-panel {
+    background: linear-gradient(135deg, #ffffff 0%, #fff 100%);
+    align-self: flex-start;
+    border-bottom-left-radius: 0;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 8px rgb(191 191 191 / 20%);
+}
+    .message-content-panel {
+      color: #1a1a1a;
+    }
+
+.msg-tick-panel {
+    font-size: 9px;
+    position: absolute;
+    bottom: 10px;
+    right: 5px;
+    font-weight: 400;
+    opacity: 0.8;
+    display: inline-flex;
+    align-items: center;
+}
+
+    .msg-time-panel {
+      font-size: 11px;
+      color: #666666;
+      margin-top: 4px;
+      opacity: 0.7;
+    }
+
+    .sent-panel .msg-time-panel {
+      color: #999999;
+    }
+
+    .tick-seen-panel {
+      color: #25D366;
+    }
+
+    .tick-delivered-panel {
+      color: #666666;
+    }
+
+    .tick-sent-panel {
+      color: #666666;
+    }
+
+    /* SETTINGS MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: #666666;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(0, 0, 0, 0.05);
+      color: #1a1a1a;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .d-flex {
+      display: flex;
+    }
+
+    .gap-3 {
+      gap: 12px;
+    }
+
+    .align-items-center {
+      align-items: center;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 8px;
+    }
+
+.form-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: #f5f5f5;
+    border: 1px solid #e0e0e0;
+    border-radius: 40px;
+    font-size: 14px;
+    color: #1a1a1a;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+    .form-input:focus {
+      border-color: #000000;
+      box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .file-upload {
+      position: relative;
+      display: inline-block;
+    }
+
+.file-upload-label {
+    display: inline-block;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #000000 0%, #333333 100%);
+    color: white;
+    border-radius: 49px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+    .file-upload-label:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .file-upload input {
+      display: none;
+    }
+
+    .current-profile-pic {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #000000;
+      margin-bottom: 12px;
+    }
+
+    .group-members {
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      padding: 8px;
+    }
+
+    .group-member {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+    }
+
+    .call-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: rgba(20, 20, 20, 0.94);
+      color: #fff;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .call-overlay.active { display: flex; }
+    .call-video { width: min(720px, 90vw); max-height: 60vh; background: #000; }
+    .call-actions { display: flex; gap: 12px; }
+    .call-action { border: 0; border-radius: 24px; padding: 12px 20px; cursor: pointer; }
+    .call-action.end { background: #d93025; color: #fff; }
+    .incoming-call-popup {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 3100;
+      background: rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .incoming-call-popup.active { display: flex; }
+    .incoming-call-card { width: min(360px, calc(100% - 32px)); background: #fff; padding: 28px; text-align: center; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+    .incoming-call-card h3 { margin-bottom: 8px; }
+    .incoming-call-card p { color: #666; margin-bottom: 22px; }
+    .incoming-call-actions { display: flex; justify-content: center; gap: 12px; }
+    .incoming-call-actions button { border: 0; padding: 11px 22px; border-radius: 22px; color: #fff; cursor: pointer; font-weight: 600; }
+    #acceptCallBtn { background: #16a765; }
+    #rejectCallBtn { background: #d93025; }
+
+.modal-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #000000 0%, #333333 100%);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .modal-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    /* TYPING INDICATOR */
+    .typing-indicator {
+      display: none;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      align-self: flex-start;
+      border: 1px solid #e0e0e0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      max-width: 150px;
+    }
+
+    .typing-indicator.active {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #666666;
+      border-radius: 50%;
+      animation: typingAnimation 1.4s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) {
+      animation-delay: 0s;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes typingAnimation {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+      }
+      30% {
+        transform: translateY(-8px);
+        opacity: 1;
+      }
+    }
+
+    .input-area-panel {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+      border: 1px solid #e0e0e0;
+    }
+
+    .input-wrapper-panel {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #e0e0e045;
+        border-radius: 24px;
+        padding: 0 0 0 16px;
+        transition: all 0.3s ease;
+    }
+
+    .input-wrapper-panel:focus-within {
+      background: #f5f5f5;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .input-wrapper-panel input {
+      flex: 1;
+      background: none;
+      border: none;
+      color: #1a1a1a;
+      font-size: 15px;
+      outline: none;
+      padding: 8px 0;
+    }
+
+    .input-wrapper-panel input::placeholder {
+      color: #666666;
+    }
+
+    .send-btn-panel {
+      background: linear-gradient(135deg, #000000 0%, #333333 100%);
+      border: none;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .send-btn-panel:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .send-btn-panel:active {
+      transform: scale(0.95);
+    }
+
+    .send-btn-panel svg {
+      width: 20px;
+      height: 20px;
+      fill: white;
+      margin-left: 2px;
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        max-width: none;
+        min-width: auto;
+      }
+
+      .chat-area {
+        display: none;
+      }
+
+      .chat-area.mobile-visible {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100dvh;
+        z-index: 1000;
+      }
+
+      body.mobile-chat-open .floating-menu {
+        display: none;
+      }
+
+      .active-chat {
+        display: none;
+      }
+
+      .active-chat.visible {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        height: 100dvh;
+      }
+
+      .app-container {
+        flex-direction: column;
+      }
+
+      .message-panel {
+        max-width: 85%;
+      }
+
+      .chat-header-panel {
+        padding: 10px 12px;
+      }
+
+      .receiver-name-panel {
+        max-width: 38vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .chat-header-panel .header-actions {
+        gap: 2px;
+      }
+
+      .chat-header-panel .header-btn {
+        padding: 7px;
+      }
+
+      .input-area-panel {
+        padding: 10px 12px;
+      }
+
+      .floating-menu {
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: none;
+        justify-content: space-between;
+        padding: 8px 10px;
+      }
+
+      .menu-item {
+        min-width: 44px;
+        padding: 6px 4px;
+      }
+
+      .menu-label {
+        font-size: 9px;
+      }
+
+      .modal {
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        padding: 24px 20px;
+      }
+
+      .call-video {
+        width: calc(100vw - 24px);
+        max-height: 55dvh;
+      }
+    }
+
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .sidebar {
+        width: 320px;
+        min-width: 280px;
+      }
+    }
+
+    /* FLOATING MENU */
+.floating-menu {
+    position: fixed;
+    bottom: 0;
+    max-width: 401px;
+    width: 100%;
+    box-sizing: border-box;
+    /* left: 50%; */
+    /* transform: translateX(-50%); */
+    background: #ffffff;
+    /* border: 2px solid #000000; */
+    /* border-radius: 30px; */
+    padding: 5px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    /* box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); */
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+    /* .floating-menu:hover {
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      transform: translateX(-50%) translateY(-2px);
+    } */
+
+    .menu-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: #000000;
+      padding: 8px 12px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      min-width: 60px;
+    }
+
+    .menu-item:hover {
+      background: rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .menu-item:active {
+      transform: translateY(0);
+    }
+
+    .menu-item.active {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .menu-icon {
+      width: 24px;
+      height: 24px;
+      stroke: #000000;
+      stroke-width: 2;
+      fill: none;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover .menu-icon {
+      stroke: #333333;
+      transform: scale(1.1);
+    }
+
+    .menu-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #000000;
+      text-align: center;
+    }
+
+    /* Central Add Button */
+.menu-item.add-button {
+    background: #000;
+    /* background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%); */
+    border-radius: 50%;
+    width: 56px;
+    height: 60px;
+    padding: 0;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 4px 16px rgb(153 153 153 / 40%);
+    transition: all 0.3s ease;
+}
+
+    .menu-item.add-button:hover {
+      transform: scale(1.1) translateY(-4px)
+    }
+
+    .menu-item.add-button:active {
+      transform: scale(1.05) translateY(-2px);
+    }
+
+    .menu-item.add-button .menu-icon {
+      stroke: #ffffff;
+      width: 28px;
+      height: 28px;
+    }
+
+    .menu-item.add-button .menu-label {
+      display: none;
+    }
+
+    /* Add Button Dropdown */
+    .add-dropdown {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      background: #ffffff;
+      border: 2px solid #000000;
+      border-radius: 16px;
+      padding: 8px 0;
+      min-width: 200px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+      z-index: 1001;
+    }
+
+    .add-dropdown.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) scale(1);
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      text-decoration: none;
+      color: #000000;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .dropdown-item svg {
+      width: 20px;
+      height: 20px;
+      stroke: #000000;
+      stroke-width: 2;
+      fill: none;
+    }
+
+    .dropdown-item span {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Responsive floating menu */
+    @media (max-width: 768px) {
+      .floating-menu {
+        bottom: 16px;
+        padding: 10px 16px;
+        gap: 4px;
+      }
+
+      .menu-item {
+        min-width: 50px;
+        padding: 6px 8px;
+      }
+
+      .menu-icon {
+        width: 20px;
+        height: 20px;
+      }
+
+      .menu-label {
+        font-size: 10px;
+      }
+
+      .menu-item.add-button {
+        width: 50px;
+        height: 50px;
+      }
+
+      .menu-item.add-button .menu-icon {
+        width: 24px;
+        height: 24px;
+      }
+
+      .add-dropdown {
+        bottom: 80px;
+        min-width: 180px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-container">
+
+    <!-- LEFT SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- HEADER -->
+      <div class="sidebar-header">
+        <div class="user-info">
+          <img src="/uploads/<%= user.profilePic %>" class="profile-pic" alt="Profile">
+          <span class="user-name"><%= user.name %></span>
+        </div>
+        <div class="header-actions">
+          <button class="header-btn" id="settingsBtn" title="Settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="search-section">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Search or start new chat">
+        </div>
+      </div>
+
+      <!-- CHAT LIST -->
+      <div class="chat-list">
+        <% if (groups && groups.length > 0) { %>
+        <% groups.forEach(group => { %>
+        <div class="chat-item" data-group-id="<%= group._id %>" data-name="<%= group.name %>">
+          <div class="chat-avatar" style="background:#d9d9d9;display:flex;align-items:center;justify-content:center;font-size:20px;">#</div>
+          <div class="chat-details">
+            <div class="chat-header"><span class="chat-name"><%= group.name %></span><span class="chat-time">group</span></div>
+            <div class="chat-preview"><%= group.members.length %> members</div>
+          </div>
+        </div>
+        <% }) %>
+        <% } %>
+        <% if (chats.length === 0 && (!groups || groups.length === 0)) { %>
+        <div class="no-chats">
+          <svg class="no-chats-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <h3>No chats yet</h3>
+          <p>Start a new conversation to get started</p>
+        </div>
+        <% } else { %>
+        <% chats.forEach(chat => { %>
+        <div class="chat-item" data-chat-id="<%= chat.id %>" data-name="<%= chat.name %>" data-profile-pic="<%= chat.profilePic %>" data-unread-count="<%= chat.unreadCount %>" data-phone="<%= chat.phone %>" data-last-time="<%= chat.lastTime %>">
+          <img src="/uploads/<%= chat.profilePic %>" class="chat-avatar" alt="<%= chat.name %>">
+          <div class="chat-details">
+            <div class="chat-header">
+              <span class="chat-name"><%= chat.name %></span>
+              <span class="chat-time"><%= formatTime(chat.lastTime) %></span>
+              <% if (chat.unreadCount > 0) { %>
+                <span class="notification-badge"><%= chat.unreadCount > 99 ? '99+' : chat.unreadCount %></span>
+              <% } else { %>
+                <span class="notification-badge hidden"></span>
+              <% } %>
+            </div>
+            <div class="chat-preview"><%= chat.lastMessage %></div>
+          </div>
+        </div>
+        <% }) %>
+        <% } %>
+      </div>
+
+      <!-- NEW CHAT BUTTON -->
+      <!-- <a href="/new-chat" style="text-decoration: none;">
+        <button class="new-chat-btn" title="New Chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </a> -->
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="chat-area">
+      <!-- Empty State -->
+      <div class="chat-area-empty" id="emptyState">
+        <svg class="chat-area-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+        <h2>ChatApp for Web</h2>
+        <p>Select a chat to start messaging. Send and receive messages in real-time with your contacts.</p>
+      </div>
+
+      <!-- Active Chat Interface -->
+      <div class="active-chat" id="activeChat">
+        <!-- Chat Header -->
+        <div class="chat-header-panel">
+          <div class="receiver-info-panel">
+            <button class="back-btn" id="backToList" style="display: none; background: none; border: none; color: #000000; cursor: pointer; padding: 8px; border-radius: 8px; margin-right: 8px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <img src="" class="receiver-avatar-panel" id="receiverAvatar" alt="">
+            <span class="receiver-name-panel" id="receiverName"></span>
+          </div>
+          <div class="header-actions">
+            <button class="header-btn" id="videoCallBtn" title="Video Call">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 7l-7 5 7 5V7z"/>
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+              </svg>
+            </button>
+            <button class="header-btn" id="audioCallBtn" title="Audio Call">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 3.08 5.18 2 2 0 0 1 5.08 3h3a2 2 0 0 1 2 1.72c.12.9.34 1.78.65 2.62a2 2 0 0 1-.45 2.11L9 10.73a16 16 0 0 0 4.27 4.27l1.28-1.28a2 2 0 0 1 2.11-.45c.84.31 1.72.53 2.62.65A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </button>
+            <button class="header-btn" title="More Options">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="1"/>
+                <circle cx="12" cy="5" r="1"/>
+                <circle cx="12" cy="19" r="1"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="messagesPanel" class="messages-area-panel">
+          <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area-panel">
+          <div class="input-wrapper-panel">
+            <input id="msgInputPanel" placeholder="Type a message">
+            <button id="sendBtnPanel" class="send-btn-panel">
+              <svg viewBox="0 0 24 24">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FLOATING MENU -->
+  <div class="floating-menu">
+    <!-- Chats -->
+    <a href="/home" class="menu-item active" data-menu="chats">
+      <svg class="menu-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span class="menu-label">Chats</span>
+    </a>
+
+    <!-- Calls -->
+    <a href="#" class="menu-item" data-menu="calls">
+      <svg class="menu-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      <span class="menu-label">Calls</span>
+    </a>
+
+    <!-- Add Button with Dropdown -->
+    <div class="menu-item add-button" id="addButton">
+      <svg class="menu-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </div>
+    
+    <!-- Dropdown Menu (positioned separately) -->
+    <div class="add-dropdown" id="addDropdown">
+      <a href="/new-chat" class="dropdown-item">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+        <span>Add Contact</span>
+      </a>
+      <a href="#" class="dropdown-item" id="statusUpdate">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>Status Update</span>
+      </a>
+      <a href="#" class="dropdown-item" id="newGroup">
+        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>New Group</span>
+      </a>
+    </div>
+
+    <!-- Inbox -->
+    <a href="#" class="menu-item" data-menu="inbox">
+      <svg class="menu-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+      <span class="menu-label">Inbox</span>
+    </a>
+
+    <!-- Profile -->
+    <a href="#" class="menu-item" data-menu="profile" id="profileMenuBtn">
+      <svg class="menu-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <span class="menu-label">Profile</span>
+    </a>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Profile</h3>
+        <button class="modal-close" id="closeModal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="profileForm">
+        <div class="form-group d-flex gap-3 align-items-center">
+          <img src="/uploads/<%= user.profilePic %>" class="current-profile-pic" id="currentProfilePic" alt="Current Profile">
+          <div class="file-upload">
+            <label class="file-upload-label">
+              Change Profile Picture
+              <input type="file" name="avatar" accept="image/*" id="avatarInput">
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Name</label>
+          <input type="text" class="form-input" name="name" value="<%= user.name %>" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="text" class="form-input" name="phone" value="<%= user.phone %>" required>
+        </div>
+        <button type="submit" class="modal-btn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="groupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">New Group</h3>
+        <button class="modal-close" id="closeGroupModal" type="button">&times;</button>
+      </div>
+      <form id="groupForm">
+        <div class="form-group">
+          <label class="form-label" for="groupName">Group name</label>
+          <input class="form-input" id="groupName" name="name" required maxlength="80">
+        </div>
+        <div class="form-group">
+          <span class="form-label">Add members</span>
+          <div class="group-members">
+            <% groupMembers.forEach(member => { %>
+            <label class="group-member"><input type="checkbox" name="memberIds" value="<%= member._id %>"> <%= member.name %></label>
+            <% }) %>
+          </div>
+        </div>
+        <button class="modal-btn" type="submit">Create group</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="call-overlay" id="callOverlay">
+    <h2 id="callTitle">Calling...</h2>
+    <video class="call-video" id="remoteVideo" autoplay playsinline></video>
+    <audio id="remoteAudio" autoplay></audio>
+    <div class="call-actions"><button class="call-action end" id="endCallBtn" type="button">End call</button></div>
+  </div>
+
+  <div class="incoming-call-popup" id="incomingCallPopup">
+    <div class="incoming-call-card">
+      <h3 id="incomingCallTitle">Incoming call</h3>
+      <p id="incomingCallText">Someone is calling you</p>
+      <div class="incoming-call-actions">
+        <button id="acceptCallBtn" type="button">Accept</button>
+        <button id="rejectCallBtn" type="button">Reject</button>
+      </div>
+    </div>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+const socket = io();
+const myPhone = "<%= user.phone %>";
+let currentChatId = null;
+let currentReceiverPhone = null;
+
+// Register user
+socket.emit("registerUser", myPhone);
+
+// DOM Elements
+const chatItems = document.querySelectorAll('.chat-item[data-chat-id]');
+const chatArea = document.querySelector('.chat-area');
+const emptyState = document.getElementById('emptyState');
+const activeChat = document.getElementById('activeChat');
+const receiverName = document.getElementById('receiverName');
+const receiverAvatar = document.getElementById('receiverAvatar');
+const messagesPanel = document.getElementById('messagesPanel');
+const msgInputPanel = document.getElementById('msgInputPanel');
+const sendBtnPanel = document.getElementById('sendBtnPanel');
+const backToList = document.getElementById('backToList');
+
+// Handle responsive back button
+if (window.innerWidth <= 768) {
+  backToList.style.display = 'flex';
+}
+
+backToList.addEventListener('click', () => {
+  activeChat.classList.remove('visible');
+  chatArea.classList.remove('mobile-visible');
+  document.body.classList.remove('mobile-chat-open');
+  if (window.innerWidth <= 768) {
+    document.querySelector('.sidebar').style.display = 'flex';
+  }
+});
+
+// Chat item click handlers
+chatItems.forEach(item => {
+  item.addEventListener('click', async () => {
+    const chatId = item.getAttribute('data-chat-id');
+    const name = item.getAttribute('data-name');
+    const profilePic = item.getAttribute('data-profile-pic');
+
+    // Update UI
+    currentChatId = chatId;
+    receiverName.textContent = name;
+    receiverAvatar.src = `/uploads/${profilePic}`;
+
+    // Show active chat, hide empty state
+    emptyState.style.display = 'none';
+    activeChat.classList.add('visible');
+    chatArea.classList.add('mobile-visible');
+    document.body.classList.add('mobile-chat-open');
+
+    // Handle mobile view
+    if (window.innerWidth <= 768) {
+      document.querySelector('.sidebar').style.display = 'none';
+    }
+
+    // Clear notification badge for this chat
+    clearNotificationBadge(item);
+
+    // Load messages for this chat
+    try {
+      const response = await fetch(`/api/messages/${chatId}`);
+      const data = await response.json();
+      
+      if (data.success) {
+        currentReceiverPhone = data.receiverPhone;
+        messagesPanel.innerHTML = '';
+        
+        data.messages.forEach(msg => {
+          addMessageToPanel(msg);
+        });
+        
+        // Emit chat opened event
+        socket.emit("chatOpened", { user: myPhone, chattingWith: currentReceiverPhone });
+        
+        // Scroll to bottom
+        messagesPanel.scrollTop = messagesPanel.scrollHeight;
+      }
+    } catch (error) {
+      console.error('Error loading messages:', error);
+    }
+  });
+});
+
+// Clear notification badge function
+function clearNotificationBadge(chatItem) {
+  const badge = chatItem.querySelector('.notification-badge');
+  if (badge) {
+    badge.classList.add('hidden');
+  }
+  chatItem.setAttribute('data-unread-count', '0');
+}
+
+// Update notification badge for a specific chat
+function updateNotificationBadge(chatId, count) {
+  const chatItem = document.querySelector(`.chat-item[data-chat-id="${chatId}"]`);
+  if (!chatItem) return;
+
+  let badge = chatItem.querySelector('.notification-badge');
+  
+  if (count > 0) {
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'notification-badge';
+      chatItem.querySelector('.chat-header').appendChild(badge);
+    }
+    badge.classList.remove('hidden');
+    badge.textContent = count > 99 ? '99+' : count;
+    chatItem.setAttribute('data-unread-count', count);
+  } else {
+    if (badge) {
+      badge.classList.add('hidden');
+    }
+    chatItem.setAttribute('data-unread-count', '0');
+  }
+}
+
+function updateChatPreview(phone, message) {
+  const chatItem = document.querySelector(`.chat-item[data-phone="${phone}"]`);
+  if (!chatItem) return;
+
+  const preview = chatItem.querySelector('.chat-preview');
+  const time = chatItem.querySelector('.chat-time');
+  if (preview) preview.textContent = message.text || 'Attachment';
+  if (time) time.textContent = formatTime(message.createdAt);
+  chatItem.dataset.lastTime = message.createdAt || '';
+
+  const chatList = document.querySelector('.chat-list');
+  if (chatList && chatList.firstElementChild !== chatItem) {
+    chatList.prepend(chatItem);
+  }
+}
+
+// Add message to panel
+function addMessageToPanel(msg) {
+  if (document.querySelector(`.message-panel[data-id="${msg._id}"]`)) return;
+
+  const div = document.createElement("div");
+  div.className = `message-panel ${msg.from === myPhone ? 'sent-panel' : 'received-panel'}`;
+  div.dataset.id = msg._id;
+
+  const time = formatTime(msg.createdAt);
+
+  if (msg.from === myPhone) {
+    let tick = getTickHTMLPanel(msg.status);
+    div.innerHTML = `<span class="message-content-panel">${msg.text}</span> <span class="msg-tick-panel">${tick}</span><div class="msg-time-panel">${time}</div>`;
+  } else {
+    div.innerHTML = `<span class="message-content-panel">${msg.text}</span><div class="msg-time-panel">${time}</div>`;
+  }
+
+  messagesPanel.appendChild(div);
+  messagesPanel.scrollTop = messagesPanel.scrollHeight;
+}
+
+// Format time helper
+function formatTime(timestamp) {
+  if (!timestamp) return '';
+  
+  const date = new Date(timestamp);
+  const now = new Date();
+  const isToday = date.toDateString() === now.toDateString();
+  
+  if (isToday) {
+    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  } else {
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' ' + 
+           date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+}
+
+// Generate ticks
+function getTickHTMLPanel(status) {
+  if (status === "seen") return '<span class="tick-seen-panel"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check" style="margin-left: -4px;"></i></span>';
+  if (status === "delivered") return '<span class="tick-delivered-panel"><i class="fa-solid fa-check"></i><i class="fa-solid fa-check" style="margin-left: -4px;"></i></span>';
+  return '<span class="tick-sent-panel"><i class="fa-solid fa-check"></i></span>';
+}
+
+// Send message
+sendBtnPanel.onclick = async () => {
+  const text = msgInputPanel.value.trim();
+  if (!text || !currentReceiverPhone) return;
+
+  const tempId = Date.now();
+  const tempMsg = {
+    _id: tempId,
+    from: myPhone,
+    to: currentReceiverPhone,
+    text,
+    status: "sent"
+  };
+
+  addMessageToPanel(tempMsg);
+  socket.emit("sendMessage", { ...tempMsg, tempId });
+  msgInputPanel.value = "";
+};
+
+// Send on Enter key
+msgInputPanel.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    sendBtnPanel.click();
+  }
+});
+
+// Replace temporary ID
+socket.on("sentMessageSaved", ({ tempId, _id }) => {
+  const bubble = document.querySelector(`.message-panel[data-id="${tempId}"]`);
+  if (bubble) bubble.dataset.id = _id;
+});
+
+// Receiving message
+socket.on("receiveMessage", (msg) => {
+  updateChatPreview(msg.from === myPhone ? msg.to : msg.from, msg);
+
+  if (msg.from === currentReceiverPhone || msg.to === currentReceiverPhone) {
+    addMessageToPanel(msg);
+
+    // auto mark seen
+    if (msg.from === currentReceiverPhone) {
+      socket.emit("messageSeen", { messageId: msg._id });
+    }
+  } else if (msg.to === myPhone) {
+    // If message is from a different chat, update notification badge
+    // Find the chat item for the sender by matching phone number
+    const senderChatItem = document.querySelector(`.chat-item[data-phone="${msg.from}"]`);
+    if (senderChatItem) {
+      const currentCount = parseInt(senderChatItem.getAttribute('data-unread-count')) || 0;
+      updateNotificationBadge(senderChatItem.getAttribute('data-chat-id'), currentCount + 1);
+    }
+  }
+});
+
+// Update ticks in real-time
+socket.on("messageStatusUpdated", ({ messageId, status }) => {
+  const bubble = document.querySelector(`.message-panel[data-id="${messageId}"]`);
+  if (!bubble) return;
+
+  let tick = bubble.querySelector(".msg-tick-panel");
+
+  if (!tick && bubble.classList.contains("sent-panel")) {
+    tick = document.createElement("span");
+    tick.className = "msg-tick-panel";
+    bubble.appendChild(tick);
+  }
+
+  tick.innerHTML = getTickHTMLPanel(status);
+});
+
+// Typing indicator
+const typingIndicator = document.getElementById('typingIndicator');
+let typingTimeout;
+
+msgInputPanel.addEventListener('input', () => {
+  if (!currentReceiverPhone) return;
+
+  // Emit typing event
+  socket.emit("typing", { from: myPhone, to: currentReceiverPhone });
+
+  // Clear previous timeout
+  clearTimeout(typingTimeout);
+
+  // Set timeout to stop typing after 1 second of no input
+  typingTimeout = setTimeout(() => {
+    socket.emit("stopTyping", { from: myPhone, to: currentReceiverPhone });
+  }, 1000);
+});
+
+// Handle incoming typing events
+socket.on("userTyping", ({ from }) => {
+  if (from === currentReceiverPhone) {
+    typingIndicator.classList.add('active');
+    messagesPanel.scrollTop = messagesPanel.scrollHeight;
+  }
+});
+
+socket.on("userStoppedTyping", ({ from }) => {
+  if (from === currentReceiverPhone) {
+    typingIndicator.classList.remove('active');
+  }
+});
+
+// Handle notifications cleared event (when other user reads your messages)
+socket.on("notificationsCleared", ({ from }) => {
+  // Clear notification badge for the user who read our messages
+  const chatItem = document.querySelector(`.chat-item[data-phone="${from}"]`);
+  if (chatItem) {
+    clearNotificationBadge(chatItem);
+  }
+});
+
+// Periodically refresh unread counts (every 30 seconds)
+setInterval(async () => {
+  try {
+    const response = await fetch('/api/unread-counts');
+    const data = await response.json();
+    
+    if (data.success) {
+      // Update all chat badges with the latest counts
+      Object.keys(data.unreadCounts).forEach(chatId => {
+        updateNotificationBadge(chatId, data.unreadCounts[chatId]);
+      });
+    }
+  } catch (error) {
+    console.error('Error refreshing unread counts:', error);
+  }
+}, 30000);
+
+// Handle window resize
+window.addEventListener('resize', () => {
+  if (window.innerWidth <= 768) {
+    backToList.style.display = 'flex';
+  } else {
+    backToList.style.display = 'none';
+    document.querySelector('.sidebar').style.display = 'flex';
+    chatArea.classList.remove('mobile-visible');
+    document.body.classList.remove('mobile-chat-open');
+  }
+});
+
+// Settings Modal
+const settingsBtn = document.getElementById('settingsBtn');
+const settingsModal = document.getElementById('settingsModal');
+const closeModal = document.getElementById('closeModal');
+const profileForm = document.getElementById('profileForm');
+const avatarInput = document.getElementById('avatarInput');
+const currentProfilePic = document.getElementById('currentProfilePic');
+
+// Search functionality
+const searchInput = document.getElementById('searchInput');
+
+searchInput.addEventListener('input', (e) => {
+  const searchTerm = e.target.value.toLowerCase();
+  
+  chatItems.forEach(item => {
+    const name = item.getAttribute('data-name').toLowerCase();
+    const lastMessage = item.querySelector('.chat-preview').textContent.toLowerCase();
+    
+    if (name.includes(searchTerm) || lastMessage.includes(searchTerm)) {
+      item.style.display = 'flex';
+    } else {
+      item.style.display = 'none';
+    }
+  });
+});
+
+// Open modal
+settingsBtn.addEventListener('click', () => {
+  settingsModal.classList.add('active');
+});
+
+// Close modal
+closeModal.addEventListener('click', () => {
+  settingsModal.classList.remove('active');
+});
+
+// Close on overlay click
+settingsModal.addEventListener('click', (e) => {
+  if (e.target === settingsModal) {
+    settingsModal.classList.remove('active');
+  }
+});
+
+// Preview profile pic on file select
+avatarInput.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      currentProfilePic.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+});
+
+// Handle profile update
+profileForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const formData = new FormData(profileForm);
+  
+  try {
+    const response = await fetch('/api/update-profile', {
+      method: 'PUT',
+      body: formData
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      // Update UI
+      document.querySelector('.profile-pic').src = `/uploads/${data.user.profilePic}`;
+      document.querySelector('.user-name').textContent = data.user.name;
+      
+      // Close modal
+      settingsModal.classList.remove('active');
+      
+      // Show success message
+      alert('Profile updated successfully!');
+      
+      // Reload page to reflect changes
+      window.location.reload();
+    } else {
+      alert('Error: ' + data.error);
+    }
+  } catch (error) {
+    console.error('Error updating profile:', error);
+    alert('Failed to update profile');
+  }
+});
+
+// Floating Menu Functionality
+const addButton = document.getElementById('addButton');
+const addDropdown = document.getElementById('addDropdown');
+const menuItems = document.querySelectorAll('.menu-item[data-menu]');
+const profileMenuBtn = document.getElementById('profileMenuBtn');
+
+// Toggle add dropdown
+addButton.addEventListener('click', (e) => {
+  e.stopPropagation();
+  addDropdown.classList.toggle('active');
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', (e) => {
+  if (!addDropdown.contains(e.target) && !addButton.contains(e.target)) {
+    addDropdown.classList.remove('active');
+  }
+});
+
+// Handle menu item clicks
+menuItems.forEach(item => {
+  item.addEventListener('click', (e) => {
+    e.preventDefault();
+    
+    // Remove active class from all items
+    menuItems.forEach(i => i.classList.remove('active'));
+    
+    // Add active class to clicked item
+    item.classList.add('active');
+    
+    const menuType = item.getAttribute('data-menu');
+    
+    switch(menuType) {
+      case 'chats':
+        // Already on home page
+        break;
+      case 'calls':
+        if (currentReceiverPhone) startCall('audio');
+        else alert('Open a chat before starting a call.');
+        break;
+      case 'inbox':
+        alert('Inbox feature coming soon!');
+        break;
+      case 'profile':
+        // Open settings modal
+        settingsModal.classList.add('active');
+        break;
+    }
+  });
+});
+
+// Profile menu button
+profileMenuBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  settingsModal.classList.add('active');
+});
+
+// Status update functionality
+document.getElementById('statusUpdate').addEventListener('click', (e) => {
+  e.preventDefault();
+  addDropdown.classList.remove('active');
+  alert('Status update feature coming soon!');
+});
+
+// New group functionality
+document.getElementById('newGroup').addEventListener('click', (e) => {
+  e.preventDefault();
+  addDropdown.classList.remove('active');
+  document.getElementById('groupModal').classList.add('active');
+});
+
+document.getElementById('closeGroupModal').addEventListener('click', () => {
+  document.getElementById('groupModal').classList.remove('active');
+});
+
+document.getElementById('groupForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const response = await fetch('/groups', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: form.get('name'), memberIds: form.getAll('memberIds') })
+  });
+  const result = await response.json();
+  if (!result.success) return alert(result.error);
+  window.location.reload();
+});
+
+// One-to-one WebRTC calls use Socket.IO only for signaling; media stays peer-to-peer.
+const callOverlay = document.getElementById('callOverlay');
+const callTitle = document.getElementById('callTitle');
+const remoteVideo = document.getElementById('remoteVideo');
+const remoteAudio = document.getElementById('remoteAudio');
+const incomingCallPopup = document.getElementById('incomingCallPopup');
+const incomingCallTitle = document.getElementById('incomingCallTitle');
+const incomingCallText = document.getElementById('incomingCallText');
+const acceptCallBtn = document.getElementById('acceptCallBtn');
+const rejectCallBtn = document.getElementById('rejectCallBtn');
+let peerConnection;
+let localStream;
+let callPeer;
+let activeCallId;
+let activeCallType;
+let pendingIncomingCall;
+let pendingIceCandidates = [];
+let pendingOutgoingIceCandidates = [];
+
+function createPeerConnection(peer) {
+  callPeer = peer;
+  pendingIceCandidates = [];
+  pendingOutgoingIceCandidates = [];
+  peerConnection = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  peerConnection.onicecandidate = ({ candidate }) => {
+    if (!candidate) return;
+    if (!activeCallId) return pendingOutgoingIceCandidates.push(candidate);
+    socket.emit('iceCandidate', { callId: activeCallId, to: callPeer, candidate });
+  };
+  peerConnection.ontrack = ({ streams }) => {
+    const remoteStream = streams[0];
+    if (activeCallType === 'video') {
+      remoteVideo.srcObject = remoteStream;
+      remoteVideo.play().catch(error => console.warn('Remote video playback was blocked:', error));
+    }
+    remoteAudio.srcObject = remoteStream;
+    remoteAudio.play().catch(error => console.warn('Remote audio playback was blocked:', error));
+  };
+  peer.onconnectionstatechange = () => {
+    if (['failed', 'closed'].includes(peer.connectionState)) endCall(false);
+  };
+  return peerConnection;
+}
+
+async function startCall(callType) {
+  if (!currentReceiverPhone) return;
+  activeCallType = callType;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: callType === 'video' });
+    const peer = createPeerConnection(currentReceiverPhone);
+    localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
+    callOverlay.classList.add('active');
+    callTitle.textContent = `Calling ${receiverName.textContent}...`;
+    const offer = await peer.createOffer();
+    await peer.setLocalDescription(offer);
+    socket.emit('callUser', { to: currentReceiverPhone, offer, callType });
+  } catch (error) {
+    console.error('Unable to start call:', error);
+    alert('Camera or microphone access is required for calls. Check your browser permissions and use HTTPS or localhost.');
+    endCall(false);
+  }
+}
+
+document.getElementById('videoCallBtn').addEventListener('click', () => startCall('video'));
+document.getElementById('audioCallBtn').addEventListener('click', () => startCall('audio'));
+socket.on('callCreated', ({ callId }) => {
+  activeCallId = callId;
+  for (const candidate of pendingOutgoingIceCandidates) {
+    socket.emit('iceCandidate', { callId, to: callPeer, candidate });
+  }
+  pendingOutgoingIceCandidates = [];
+});
+
+socket.on('incomingCall', async ({ callId, from, offer, callType }) => {
+  activeCallId = callId;
+  activeCallType = callType;
+  pendingIncomingCall = { callId, from, offer, callType };
+  incomingCallTitle.textContent = `Incoming ${callType} call`;
+  incomingCallText.textContent = `Call from ${from}`;
+  incomingCallPopup.classList.add('active');
+});
+
+acceptCallBtn.addEventListener('click', async () => {
+  const incomingCall = pendingIncomingCall;
+  if (!incomingCall) return;
+  incomingCallPopup.classList.remove('active');
+  callOverlay.classList.add('active');
+  callTitle.textContent = `Connected to ${incomingCall.from}`;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: incomingCall.callType === 'video' });
+    const peer = createPeerConnection(incomingCall.from);
+    localStream.getTracks().forEach(track => peer.addTrack(track, localStream));
+    await peer.setRemoteDescription(incomingCall.offer);
+    for (const candidate of pendingIceCandidates) await peer.addIceCandidate(candidate);
+    pendingIceCandidates = [];
+    const answer = await peer.createAnswer();
+    await peer.setLocalDescription(answer);
+    socket.emit('answerCall', { callId: incomingCall.callId, to: incomingCall.from, answer });
+  } catch (error) {
+    console.error('Unable to answer call:', error);
+    alert('The call could not access your camera or microphone. Check browser permissions.');
+    endCall(false);
+  }
+});
+
+rejectCallBtn.addEventListener('click', () => {
+  const incomingCall = pendingIncomingCall;
+  if (incomingCall) socket.emit('endCall', { callId: incomingCall.callId, to: incomingCall.from });
+  pendingIncomingCall = null;
+  incomingCallPopup.classList.remove('active');
+  endCall(false);
+});
+
+socket.on('callAnswered', async ({ callId, answer }) => {
+  if (!peerConnection) return;
+  activeCallId = callId;
+  await peerConnection.setRemoteDescription(answer);
+  for (const candidate of pendingIceCandidates) await peerConnection.addIceCandidate(candidate);
+  pendingIceCandidates = [];
+});
+socket.on('iceCandidate', async ({ callId, candidate }) => {
+  if (activeCallId && activeCallId.toString() !== callId.toString()) return;
+  activeCallId = callId;
+  if (!peerConnection?.remoteDescription) return pendingIceCandidates.push(candidate);
+  await peerConnection.addIceCandidate(candidate);
+});
+socket.on('callUnavailable', () => { alert('That contact is offline.'); endCall(false); });
+socket.on('callEnded', () => endCall(false));
+
+function endCall(notifyPeer = true) {
+  localStream?.getTracks().forEach(track => track.stop());
+  peerConnection?.close();
+  peerConnection = null;
+  if (notifyPeer && callPeer && activeCallId) socket.emit('endCall', { callId: activeCallId, to: callPeer });
+  callPeer = null;
+  activeCallId = null;
+  activeCallType = null;
+  pendingOutgoingIceCandidates = [];
+  pendingIncomingCall = null;
+  incomingCallPopup.classList.remove('active');
+  callOverlay.classList.remove('active');
+}
+
+document.getElementById('endCallBtn').addEventListener('click', endCall);
+</script>
+
+</body>
+
+</html>
